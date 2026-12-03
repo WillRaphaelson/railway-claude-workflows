@@ -20,7 +20,7 @@ After the API is healthy, generate a domain with `railway domain --service api` 
 
 ## Deliberately fail a deployment
 
-Use the disposable project created above. Change the `healthcheck` in `.railway/railway.ts` from `/health` to `/readyz`. The example API serves `/health`. Preview the change with `railway config plan`, then apply it. Use `railway deployment list --service api --limit 3` to identify the new deployment and `railway logs DEPLOYMENT_ID --deployment --lines 30` to inspect that deployment. The server logs unmatched paths.
+Use the disposable project created above. Change the `healthcheck` in `.railway/railway.ts` from `/health` to `/readyz`. The example API serves `/health`. Preview the change with `railway config plan`, then apply it. Use `railway deployment list --service api --limit 3` to identify the new deployment and `railway logs DEPLOYMENT_ID --service api --deployment --lines 30` to inspect that deployment. The server logs unmatched paths.
 
 Restore `/health`, preview and apply the fix, then check that the latest API deployment succeeds and repeat the smoke test. A previously healthy deployment can still serve traffic while a replacement fails its health check, so check the deployment ID as well as the public URL. When you're done, run `railway down --service api` and `railway down --service postgres` in the example project and confirm that both deployments stopped. This preserves the PostgreSQL volume.
 
@@ -31,3 +31,7 @@ The repository's Claude Code skill lives at `.claude/skills/railway-sandbox/SKIL
 Use explicit sandbox IDs for parallel runs. Record the tested commit and copy any files you need before destroying a sandbox. A checkpoint preserves files for later boots, and a fork copies the running sandbox's filesystem. Neither restores a running process. For unpublished changes, use the SDK's sandbox file API to stage the intended content and verify it before running tests.
 
 See [Railway sandbox documentation](https://docs.railway.com/sandboxes) for templates, checkpoints, file transfer, and network modes.
+
+## Claude Managed Agents
+
+The [Managed Agents launcher](managed-agents/) pairs Anthropic's per-session worker protocol with a Railway sandbox. It includes a fixture, a sandbox smoke command, and the poller setup.
