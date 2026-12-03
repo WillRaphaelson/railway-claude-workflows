@@ -1,0 +1,6 @@
+node_modules/
+.env
+.env.*
+.railway/*.plan
+.railway/*.plan.json
+managed-agents/output/
