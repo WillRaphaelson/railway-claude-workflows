@@ -1,13 +1,13 @@
-# Claude Managed Agents on Railway Sandboxes
+# Claude Managed Agents on Railway sandboxes
 
-This example implements Anthropic's spawn-script interface with the Railway TypeScript SDK. Anthropic runs the agent loop. The poller claims an item, starts the worker for that item in a Railway sandbox, and saves the requested output before destroying the VM. It processes one short release-notes task per session.
+This example implements Anthropic's spawn-script interface with the Railway TypeScript SDK. Anthropic runs the agent loop. The poller claims an item, starts the worker for that item in a Railway sandbox, and saves the requested output before destroying the VM. It prepares one release handoff checklist per session.
 
 ## What you need
 
 - Node.js 22 or newer and the dependencies installed with `npm ci` from the repository root.
 - A Railway project token for a disposable environment. Set `RAILWAY_TOKEN` on the poller host. The launcher uses the project token to create and destroy sandboxes in that environment.
 - An Anthropic Managed Agent and a self-hosted environment in the same Claude Platform workspace. The agent needs the built-in tools to read and write files in its workspace. Generate the environment key in Claude Console. See the [Managed Agents quickstart](https://platform.claude.com/docs/en/managed-agents/quickstart) and [self-hosted environment setup](https://platform.claude.com/docs/en/managed-agents/self-hosted-sandboxes).
-- Anthropic's `ant` CLI on the poller host. The example pins 2.15.0 inside the VM and checks the release checksum before running the binary. [Anthropic CLI release](https://github.com/anthropics/anthropic-cli/releases/tag/v2.15.0)
+- Anthropic's `ant` CLI on the poller host. The example pins 2.17.0 inside the VM and checks the release checksum before running the binary. [Anthropic CLI release](https://github.com/anthropics/anthropic-cli/releases/tag/v2.17.0)
 
 ## Check the Railway path
 
@@ -34,7 +34,7 @@ ant beta:sessions create \
   --beta managed-agents-2026-04-01 \
   --agent "$ANTHROPIC_AGENT_ID" \
   --environment-id "$ANTHROPIC_ENVIRONMENT_ID" \
-  --initial-event '{"type":"user.message","content":[{"type":"text","text":"Read /workspace/release-notes.txt and write a two-sentence summary to /workspace/summary.md."}]}'
+  --initial-event '{"type":"user.message","content":[{"type":"text","text":"Read /workspace/release-notes.txt and write a release handoff checklist to /workspace/summary.md, covering the customer change, compatibility checks, rollout verification, and questions that still need an owner. Do not invent missing release details."}]}'
 ```
 
 Check the session events in Claude Platform for a tool call that created `/workspace/summary.md`. The launcher saves that one file as `managed-agents/output/<work-id>.md` after the worker exits successfully. Check that no sandbox for the completed work item is still running. [Session events](https://platform.claude.com/docs/en/managed-agents/events-and-streaming)

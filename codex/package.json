@@ -1,0 +1,8 @@
+{
+  "name": "railway-openai-self-hosted-example",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": { "start": "node agents-api-csv-fix.mjs" },
+  "dependencies": { "openai": "7.71.0", "railway": "3.20.3" }
+}

@@ -70,7 +70,7 @@ async function run(sandbox, command, options = {}) {
 }
 
 const installWorker = `set -eu
-version=2.15.0
+version=2.17.0
 case "$(uname -m)" in
   x86_64) arch=amd64 ;;
   aarch64|arm64) arch=arm64 ;;

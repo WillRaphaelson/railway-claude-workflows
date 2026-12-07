@@ -1,2 +1,7 @@
-Release 1.0.0 adds a read-only release notes endpoint backed by PostgreSQL.
-The API has a readiness check that queries the release notes table.
+Example release 1.1 adds GET /releases.csv to the release-notes API, so customers can download version and summary fields for spreadsheet work.
+The endpoint uses the same 100-record query as GET /releases, which remains unchanged.
+The download is named release-notes.csv, uses UTF-8 text/csv, and preserves commas, double quotes, embedded line breaks, and Unicode.
+The prepared workspace passed the baseline checks, and the candidate was checked again in a separate Railway sandbox fork.
+For rollout verification, check /health, compare GET /releases with the downloaded CSV, and check the Content-Type and Content-Disposition headers.
+The support handoff should explain the new download and record the application revision used for verification.
+The release date, rollout owner, rollback owner, and customer announcement owner have not been assigned in this example. Flag those as open questions rather than inventing them.

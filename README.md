@@ -1,6 +1,6 @@
-# Claude With Railway
+# Claude with Railway
 
-A small release-notes API and the examples used to run Claude Code on a Railway Cloud Agent, test code in a disposable sandbox, and deploy an API with PostgreSQL.
+A small release-notes API and the examples used to run Claude Code on a Railway Cloud Agent, build a CSV download in disposable sandboxes, and deploy an API with PostgreSQL.
 
 You need a Railway account, the current Railway CLI, Node.js 22 or newer, and a signed-in Claude Code installation for the interactive examples. The Managed Agents example has separate Claude Platform prerequisites described in its README.
 
@@ -18,15 +18,17 @@ Run `railway init --name claude-railway-guide` from this directory to create and
 
 After the API is healthy, generate a domain with `railway domain --service api` and run `npm run smoke -- https://YOUR-API-DOMAIN`. The public API serves a seeded release note. It has no public write endpoint.
 
-## Deliberately fail a deployment
+## Build the CSV download
 
-Use the disposable project created above. Change the `healthcheck` in `.railway/railway.ts` from `/health` to `/readyz`. The example API serves `/health`. Preview the change with `railway config plan`, then apply it. Use `railway deployment list --service api --limit 3` to identify the new deployment and `railway logs DEPLOYMENT_ID --service api --deployment --lines 30` to inspect that deployment. The server logs unmatched paths.
+The baseline at commit `7f85fffae7be817ec2993987d672dd821434cc6d` returns JSON from `GET /releases`. Ask Claude to add `GET /releases.csv`, preserving the same fields and 100-record limit, returning a download named `release-notes.csv`, and preserving commas, quotes, line breaks, and Unicode. Keep the JSON endpoint working.
 
-Restore `/health`, preview and apply the fix, then check that the latest API deployment succeeds and repeat the smoke test. A previously healthy deployment can still serve traffic while a replacement fails its health check, so check the deployment ID as well as the public URL. When you're done, run `railway down --service api` and `railway down --service postgres` in the example project and confirm that both deployments stopped. This preserves the PostgreSQL volume.
+Prepare the baseline in a Railway sandbox, save a checkpoint, and fork the prepared filesystem for the implementation. Use another fork for review, apply the candidate patch there, and repeat the download and existing-route checks. Save the patch and sample CSV in the persistent workspace before destroying the temporary VMs. The completed implementation is on the repository's `example/csv-export` branch.
+
+Deploy a reviewed change from a repository you own, then check its actual download as well as its health check. When you're done with the disposable project, run `railway down --service api` and `railway down --service postgres`, then confirm that both deployments stopped. This preserves the PostgreSQL volume.
 
 ## Sandbox notes
 
-The repository's Claude Code skill lives at `.claude/skills/railway-sandbox/SKILL.md`. Open the repository in Claude Code and invoke `/railway-sandbox` for a test or build. The skill is a set of routing instructions. The sandbox's VM boundary, network mode, and credentials available inside it determine what the commands can reach.
+The repository's Claude Code skill lives at `.claude/skills/railway-sandbox/SKILL.md`. Open the repository in Claude Code and invoke `/railway-sandbox` for the feature work, keeping application commands in the remote VM while Claude stays in its persistent workspace. The sandbox's VM boundary, network mode, and credentials available inside it determine what the commands can reach.
 
 Use explicit sandbox IDs for parallel runs. Record the tested commit and copy any files you need before destroying a sandbox. A checkpoint preserves files for later boots, and a fork copies the running sandbox's filesystem. Neither restores a running process. For unpublished changes, use the SDK's sandbox file API to stage the intended content and verify it before running tests.
 
@@ -34,4 +36,8 @@ See [Railway sandbox documentation](https://docs.railway.com/sandboxes) for temp
 
 ## Claude Managed Agents
 
-The [Managed Agents launcher](managed-agents/) pairs Anthropic's per-session worker protocol with a Railway sandbox. It includes a fixture, a sandbox smoke command, and the poller setup.
+The [Managed Agents launcher](managed-agents/) pairs Anthropic's per-session worker protocol with a Railway sandbox. It includes a release handoff fixture, a sandbox smoke command, and the poller setup.
+
+## OpenAI Agents API
+
+The [self-hosted executor example](codex/) uses a Railway sandbox to reproduce and repair a customer-reported CSV encoding bug, exports the corrected encoder, and cleans up the VM and demo session. Its application and executor credentials remain separate.
