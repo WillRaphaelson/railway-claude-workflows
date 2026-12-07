@@ -16,7 +16,7 @@ npm run check
 
 Run `railway init --name claude-railway-guide` from this directory to create and link a fresh project. Run `railway status` to verify the target, then `railway config plan` and `railway config apply`. The TypeScript infrastructure definition creates an API service sourced from this public repository and a private PostgreSQL service. If you want your fork to supply the app, change the GitHub owner and repository in `.railway/railway.ts` before applying. Make sure Railway's GitHub integration can see your fork.
 
-After the API is healthy, generate a domain with `railway domain --service api` and run `npm run smoke -- https://YOUR-API-DOMAIN`. The public API serves a seeded release note. It has no public write endpoint.
+After the API is healthy, generate a domain with `railway domain --service api` and run `npm run smoke -- https://YOUR-API-DOMAIN`. The public API serves a seeded release note as JSON at `/releases` and as a `release-notes.csv` download at `/releases.csv` (UTF-8, RFC 4180 quoting, same 100-row limit). It has no public write endpoint.
 
 ## Build the CSV download
 
